@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use RunnerWPT, please cite the software version and the exact Git commit used for the analysis."
+title: "RunnerWPT for paired wavelet packet and muscle synergy analysis of running EMG"
+type: software
+authors:
+  - given-names: "Aref"
+    family-names: "Eshghinezhad"
+version: "2.0.0"
+repository-code: "https://github.com/ArefEshghinezhad/emg-synergy-analysis"
+abstract: >-
+  Python software for within-runner comparisons of eight-channel dominant-leg
+  surface EMG before and after fatigue. It uses wavelet packet decomposition,
+  nonnegative matrix factorization, component alignment and paired inference.
+keywords:
+  - surface electromyography
+  - running
+  - muscle synergies
+  - wavelet packet transform
+  - nonnegative matrix factorization

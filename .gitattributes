@@ -1,0 +1,9 @@
+* text=auto
+# run.json records SHA-256 of the Python file bytes, also on Windows.
+*.py text eol=lf
+*.json text eol=lf
+*.txt text eol=lf
+*.md text eol=lf
+*.html text eol=lf
+*.cff text eol=lf
+*.bat text eol=crlf

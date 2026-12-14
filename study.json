@@ -1,0 +1,42 @@
+{
+  "sampling_hz": 2000,
+  "input_note": "Signed EMG. A prior 20-450 Hz filter is suspected, unconfirmed.",
+  "units": "input units",
+  "muscle_names": [
+    "Tibialis anterior",
+    "Peroneus longus",
+    "Extensor digitorum longus",
+    "Soleus",
+    "Gastrocnemius, medial head",
+    "Gastrocnemius, lateral head",
+    "Biceps femoris",
+    "Vastus lateralis"
+  ],
+  "plot_labels": [
+    "TA",
+    "PL",
+    "EDL",
+    "SOL",
+    "MG",
+    "LG",
+    "BF",
+    "VL"
+  ],
+  "bandpass_hz": null,
+  "notch_hz": null,
+  "wavelet": "db4",
+  "packet_offset": 0,
+  "rms_ms": 50.0,
+  "normalization": "shared_peak",
+  "starts": 20,
+  "max_iter": 3000,
+  "tolerance": 0.0001,
+  "common_k": null,
+  "rank_rule": "coverage",
+  "seed": 14287,
+  "permutations": 19999,
+  "bootstraps": 10000,
+  "jackknife_starts": 3,
+  "expected_runners": 30,
+  "equalize_cycles": false
+}

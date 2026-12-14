@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>راهنمای اجرای تحلیل دویدن | RunnerWPT</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:1rem}body{margin:0;background:#eef3f5;color:#193445;font-family:Tahoma,"Noto Sans Arabic",Arial,sans-serif;font-size:16px;line-height:2.05}
+main{max-width:1050px;margin:0 auto;background:#fff;padding:2.7rem clamp(1rem,5vw,4.8rem) 4rem}
+header{border-top:5px solid #096c85;padding:1.2rem 0 0}
+header div{display:flex;flex-wrap:wrap;justify-content:space-between;color:#096c85;font-weight:bold;font-size:.92rem;gap:.5rem}
+h1{color:#142f43;font-size:clamp(1.6rem,4.3vw,2.2rem);margin:.5rem 0;line-height:1.5}
+h2{margin:2.3rem 0 .65rem;color:#09596f;border-bottom:1px solid #c6d8de;font-size:1.32rem;padding-bottom:.2rem}
+h3{font-size:1.06rem;margin:1.25rem 0 .4rem}p{margin:.5rem 0}a{color:#025f76;text-underline-offset:4px}nav{display:flex;flex-wrap:wrap;gap:.4rem 1.3rem;margin-top:1.2rem}strong{color:#075a6d}
+pre,code{direction:ltr;unicode-bidi:isolate;font-family:"Cascadia Mono",Consolas,monospace}code{display:inline-block;color:#153c54;font-size:.93em;max-width:100%;overflow-wrap:anywhere}pre{overflow:auto;max-width:100%;padding:.9rem 1rem;background:#eff5f6;color:#15394b;line-height:1.7;font-size:.92rem;text-align:left;border-left:3px solid #0b7784;border-radius:3px;margin:.65rem 0}
+bdi[dir=ltr]{white-space:nowrap}.note{font-size:.92rem;color:#486272}.alert{border-right:3px solid #b4592b;background:#fdf6ef;padding:.45rem 1rem;margin:1.1rem 0}.alert strong{color:#8a381b}
+.wrap{overflow-x:auto}table{width:100%;min-width:480px;border-collapse:collapse;margin:.75rem 0;font-size:.94rem}
+th{text-align:right;background:#173d53;color:white;padding:.45rem .75rem;line-height:1.8}
+td{vertical-align:top;text-align:right;padding:.38rem .75rem;border-bottom:1px solid #dbe5e9}tr:nth-child(even){background:#f2f7f7}td code{font-size:.88em}
+ol,ul{margin:.55rem 0;padding-right:1.55rem}li{margin-bottom:.32rem}
+summary{cursor:pointer;font-weight:bold;color:#07596d}details{padding:.65rem 0;border-bottom:1px solid #dce6e9}
+footer{border-top:1px solid #cadbe0;padding-top:1rem;margin-top:2rem;color:#485f6d;font-size:.9rem}
+@media(max-width:540px){body{font-size:15px}main{padding-top:1rem}pre{font-size:.82rem}nav{font-size:.93rem}td,th{padding:.35rem .6rem}}
+@media print{main,body{background:white;padding:0;font-size:10pt}nav{display:none}h2,h3,summary{break-after:avoid}tr,pre{break-inside:avoid}th{color:#173d53}a{color:#173d53}.wrap{overflow:visible}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><span>راهنمای پژوهشگر · <bdi dir="ltr">Aref Eshghinezhad</bdi></span><span dir="ltr">RunnerWPT &nbsp; 2.0.0</span></div>
+<h1>تحلیل سینرژی‌های پای غالب در دویدن</h1>
+<p>برای هر دونده یک فایل پیش از خستگی و یک فایل پس از آن لازم است. نرم‌افزار سیگنال هشت کانال را در پهن‌باند و چهار زیرباند بررسی می‌کند. شیت‌های هر فایل چرخه‌های تکراری همان دونده‌اند.</p>
+<p><a href="README.md">راهنمای انگلیسی</a> &nbsp; · &nbsp; <a href="study.json">تنظیمات مطالعه</a> &nbsp; · &nbsp; <a href="CITATION.cff">مشخصات استناد به نرم‌افزار</a></p>
+<nav><a href="#start">شروع سریع</a><a href="#data">ورودی</a><a href="#protocol">تنظیمات علمی</a><a href="#results">خواندن خروجی‌ها</a><a href="#options">فهرست‌های اختیاری</a><a href="#old">منابع روش</a><a href="#verify">کنترل نسخه</a></nav>
+</header>
+<h2 id="start">۱. شروع سریع</h2>
+<ol>
+<li>فایل ZIP را کامل استخراج کنید. همهٔ فایل‌ها و پوشه‌های داخل آن کنار هم بمانند. پوشه‌ای را انتخاب کنید که اجازهٔ نوشتن در آن دارید.</li>
+<li>برای آزمایش نصب بدون دادهٔ پژوهش، پس از نصب کتابخانه‌ها دستور <code>python -m unittest discover -s tests -v</code> را در پوشهٔ برنامه اجرا کنید. این آزمون‌ها از داده‌های ساختگی استفاده می‌کنند.</li>
+<li>برای اجرای تحلیل، پایتون ۳٫۱۲ نسخهٔ ۶۴ بیتی پیشنهاد می‌شود. در ویندوز، پس از نصب Python، روی <code>Start_Windows.bat</code> دوبار کلیک کنید. بار اول برنامه در پوشهٔ خودش محیط <code>.venv</code> می‌سازد و از اینترنت کتابخانه‌ها را نصب می‌کند. تحلیل سیگنال و تهیهٔ گزارش روی رایانهٔ شما انجام می‌شود.</li>
+<li>در منو عدد کار موردنظر را وارد کنید. فایل یا پوشه را از پنجرهٔ انتخاب مشخص کنید. پس از پایان پردازش برای باز شدن گزارش، حرف <code>y</code> را وارد کنید.</li>
+</ol>
+<div class="wrap"><table>
+<thead><tr><th>گزینه</th><th>ورودی انتخابی</th><th>کار برنامه</th></tr></thead><tbody>
+<tr><td>۱</td><td>فقط <code>Post.xlsx</code></td><td>تحلیل توصیفی پس‌آزمون و حساسیت تنظیمات</td></tr>
+<tr><td>۲</td><td>پوشهٔ اصلی <code>Data</code></td><td>بررسی جفت‌ها، نام کانال‌ها و کیفیت چرخه‌ها، بدون برازش</td></tr>
+<tr><td>۳</td><td>پوشهٔ اصلی <code>Data</code></td><td>تحلیل جفتی، شکل‌ها، آزمون‌ها و گزارش فارسی</td></tr>
+<tr><td>۴</td><td>پوشهٔ اصلی <code>Data</code></td><td>همان تحلیل جفتی همراه با برآوردهای حساسیت، زمان‌برتر از گزینهٔ ۳</td></tr>
+<tr><td>۵</td><td>فقط <code>Pre.xlsx</code></td><td>تحلیل توصیفی پیش‌آزمون و حساسیت تنظیمات</td></tr>
+</tbody></table></div>
+<p>برای مطالعهٔ کامل ابتدا گزینهٔ ۲ و پس از بررسی گزارش کنترل کیفیت، گزینهٔ ۳ یا ۴ را انتخاب کنید. هر اجرا پوشهٔ جدیدی در <code>results</code> می‌سازد. پوشهٔ قبلی بازنویسی نمی‌شود.</p>
+<h3>اجرا از خط فرمان</h3>
+<p>در پوشهٔ استخراج‌شده، یک محیط محلی بسازید و کتابخانه‌ها را نصب کنید. دستورهای ویندوز را می‌توانید در <bdi dir="ltr">PowerShell</bdi> اجرا کنید.</p>
+<pre>py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe start.py</pre>
+<p>در لینوکس یا مک، با پایتون ۳٫۱۲ از این دستورها استفاده کنید.</p>
+<pre>python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python start.py</pre>
+<p>برای اجرای مستقیم، در محیطی که کتابخانه‌ها نصب شده‌اند، یکی از فرمان‌های زیر را به کار ببرید. در ویندوز می‌توانید به‌جای <code>python</code> مسیر <code>.\.venv\Scripts\python.exe</code> را بنویسید. مسیر دارای فاصله را در گیومه قرار دهید.</p>
+<pre>python run.py check "Post.xlsx"
+python run.py sample "Post.xlsx" --sensitivity
+python run.py check "Data"
+python run.py study "Data" --jobs 2
+python run.py study "Data" --jobs 2 --sensitivity
+python run.py --help</pre>
+<h3>تمرین با دادهٔ ساختگی</h3>
+<p>دستورهای زیر در یک مسیر جدید و جداگانه، چهار فایل اکسل برای دو دوندهٔ فرضی می‌سازند و تحلیل آزمایشی را اجرا می‌کنند. هشدار مربوط به دو جفت به جای ۳۰ جفت در این مثال طبیعی است. این فایل‌ها را جدا از داده‌های پژوهش نگه دارید.</p>
+<pre>python examples/make_demo.py "../synthetic"
+python run.py check "../synthetic" --out "../test-output"
+python run.py study "../synthetic" --jobs 2 --sensitivity --out "../test-output"</pre>
+<h2 id="data">۲. ورودی برای ۳۰ دونده</h2>
+<p>شناسهٔ یکسان را به هر دو نوبت یک نفر بدهید. از نام و اطلاعات شناسایی افراد در مسیرها استفاده نکنید. نام شیت‌ها باید در هر فایل یکتا باشد.</p>
+<pre>Data/
+  R01/
+    Pre.xlsx
+    Post.xlsx
+  R02/
+    Pre.xlsx
+    Post.xlsx
+  ...
+  R30/
+    Pre.xlsx
+    Post.xlsx</pre>
+<p>چیدمان دوم با مسیرهای <code>Data/Pre/R01.xlsx</code> و <code>Data/Post/R01.xlsx</code> نیز پذیرفته می‌شود. یکی از دو چیدمان را انتخاب کنید. چیدمان متفاوت را در <a href="#options">فهرست جفت‌ها</a> تعریف کنید.</p>
+<ul>
+<li>هر شیت یک چرخه با همان رویداد آغاز و پایان در همهٔ افراد است. ردیف اول شامل هشت عنوان <code>m1</code> تا <code>m8</code> و از ردیف دوم فقط مقدارهای عددی با علامت قرار می‌گیرند. تعداد نمونه‌ها می‌تواند متفاوت باشد. ستون زمان، سلول فرمولی، ردیف خالی میانی و شیت خلاصه وارد نکنید.</li>
+<li>ترتیب کانال‌ها در فایل <code>study.json</code> برابر <bdi dir="ltr">TA, PL, EDL, SOL, MG, LG, BF, VL</bdi> است. کانال سوم با عنوان <bdi dir="ltr">Extensor digitorum longus (EDL)</bdi> به عضلهٔ بازکنندهٔ بلند انگشتان پا اختصاص دارد. عنوان ستون اکسل همان <code>m3</code> باقی می‌ماند.</li>
+<li>پیش از اجرای گروهی مطمئن شوید هر دو نوبت از یک پا، یک ترتیب عضله، واحد دامنه و بهرهٔ قابل مقایسه دارند. فایل یکسوشده، پوش آماده یا داده‌ای که قبلاً به درصد چرخه تبدیل شده باشد، برای این مسیر فرکانسی مناسب نیست.</li>
+<li>اگر یکی از دو فایل موجود نباشد، برنامه فهرست <code>pairs_audit.csv</code> را می‌سازد و متوقف می‌شود. فقط اگر حذف جفت‌های ناقص طبق طرح مجاز است از <code>--allow-incomplete</code> استفاده کنید. تعداد واقعی جفت‌ها ملاک محاسبه است.</li>
+<li>شیت تکراری، سیگنال یکسان در دو فایل، کانال ثابت یا تک‌علامت و دادهٔ ناقص نیازمند بررسی‌اند. برنامه مقدار گمشده را با صفر پر نمی‌کند. همبستگی غیرعادی، قلهٔ بزرگ یا تکرار مقدار حدی در گزارش کنترل کیفیت هشدار می‌گیرند.</li>
+</ul>
+<div class="alert"><strong>قبل از تحلیل نهایی</strong><br>نرخ نمونه‌برداری ۲۰۰۰ هرتز ثبت شده است. وجود میان‌گذر قبلی ۲۰ تا ۴۵۰ هرتز هنوز قطعی نیست. تا زمان تأیید، کد به‌طور پیش‌فرض فیلتر میان‌گذر یا حذف برق شهر دیگری اضافه نمی‌کند. مشخصات واقعی دستگاه و نرم‌افزار خروجی را از پروتکل کنترل کنید. از روی شکل طیف به‌تنهایی نمی‌توان فیلتر را تعیین کرد.</div>
+<h2 id="protocol">۳. چه تصمیم‌هایی را قبل از دیدن نتایج بگیریم؟</h2>
+<p>تنظیمات اصلی در <code>study.json</code> است. برای تغییر پروتکل یک نسخهٔ جداگانه بسازید و مسیر آن را با <code>--config</code> بدهید. گزینه‌های خط فرمان بر فایل تنظیمات اولویت دارند. در هر اجرا <code>run.json</code> را برای مطابقت روش و نتیجه نگه دارید.</p>
+<div class="wrap"><table>
+<thead><tr><th>انتخاب</th><th>تنظیم پیش‌فرض و دلیل آن</th></tr></thead>
+<tbody>
+<tr><td>فرکانس</td><td>پیش از تهیهٔ پوش یا یکسان‌سازی زمان، بسته‌های موجک <code>db4</code> در سطح ۴ از سیگنال دارای علامت بازسازی می‌شوند. مرزهای اسمی چهار باند، ۰، ۶۲٫۵، ۱۲۵، ۱۸۷٫۵ و ۲۵۰ هرتز هستند. مدل پهن‌باند همهٔ فرکانس‌های موجود در ورودی را در بر می‌گیرد.</td></tr>
+<tr><td>دامنه</td><td>پوش RMS در پنجرهٔ مرکزی ۱۰۱ نمونه‌ای با فاصلهٔ ۵۰ میلی‌ثانیه از اولین تا آخرین نمونهٔ پنجره محاسبه می‌شود. مرجع هر عضله، بیشینهٔ پوش پهن‌باند همان دونده در هر دو نوبت است. این مرجع برای همهٔ باندها ثابت می‌ماند و درصد انقباض ارادی بیشینه محسوب نمی‌شود.</td></tr>
+<tr><td>زمان</td><td>هر چرخه بعد از تجزیه به ۱۰۱ نقطه تبدیل می‌شود. با این کار چرخه‌های کوتاه و بلند در برازش سهم زمانی برابر دارند. ارتباط بین درصد چرخه و فازهای اتکا و نوسان به رویدادهای ثبت‌شده نیاز دارد.</td></tr>
+<tr><td>تعداد فردی</td><td><code>k90</code> کمترین تعداد مؤلفه برای رسیدن به بازسازی کلِ حداقل ۹۰٪ است. مقایسهٔ اصلی پیشنهادی، تغییر این تعداد در چهار باند است. تغییرات وزن و فعالیت در گروه مقایسه‌های اکتشافی قرار دارند. اولویت پیامد را بر پایهٔ فرضیهٔ مطالعه مشخص کنید.</td></tr>
+<tr><td>تعداد مشترک</td><td>برای مقایسهٔ وزن‌ها و الگوهای زمانی در هر باند، حداقل رتبهٔ ۱ تا ۷ انتخاب می‌شود که در حداقل ۹۰٪ ثبت‌ها، بازسازی کل به ۹۰٪ و بازسازی همهٔ عضلات به ۷۵٪ برسد. این قاعدهٔ تحلیلی پیشنهادی است. برای ۶۰ ثبت، حداقل ۵۴ ثبت باید هر دو شرط را داشته باشند. اگر رتبه‌ای پذیرفته نشود، استنباط ساختاری آن باند کنار گذاشته می‌شود و تعداد فردی همچنان گزارش می‌شود.</td></tr>
+<tr><td>تطبیق</td><td>مؤلفه‌های پیش و پس ابتدا در هر فرد و سپس در کل گروه، در همان باند، با تخصیص یک‌به‌یک وزن‌ها تطبیق می‌یابند. ترتیب منحنی‌ها نیز عیناً عوض می‌شود. <code>S1</code> در دو باند لزوماً یک الگو نیست. شباهت زیاد پس از تطبیق به‌تنهایی اثبات ثبات زیستی نیست.</td></tr>
+</tbody></table></div>
+<h3>تنظیمات جایگزین</h3>
+<p>در صورت تأیید بی‌فیلتر بودن داده، میان‌گذر مناسبِ پروتکل را فقط یک بار اضافه کنید. در مثال زیر یک فیلتر باتروورث با مرتبهٔ نمونهٔ اولیهٔ ۲ به صورت رفت و برگشت اعمال می‌شود. توضیح فیلتر و واحد دامنه در <code>input_note</code> و <code>units</code> را مطابق واقعیت تغییر دهید.</p>
+<pre>python run.py study Data --bandpass-hz 20 450 --jobs 2</pre>
+<p>اگر تعداد چرخه‌های دو نوبت برای بعضی افراد متفاوت است، تحلیل اصلی همهٔ شیت‌های معتبر را به کار می‌گیرد. برای بررسی اثر تعداد، فرمان اول در هر جفت از ابتدای دو فایل تا تعداد کمتر را نگه می‌دارد. ترتیب شیت‌ها باید پیشاپیش معنادار باشد. دو فرمان بعد، فقط تعداد مشترک را تغییر می‌دهند. تحمیل چهار مؤلفه وقتی موجه است که از قبل توجیه علمی داشته باشد.</p>
+<pre>python run.py study Data --equalize-cycles --jobs 2
+python run.py study Data --rank-rule mode --jobs 2
+python run.py study Data --fix-k 4 --jobs 2</pre>
+<p>گزینهٔ <code>--sensitivity</code> تعداد فردی را با تغییر جداگانهٔ پنجره، موجک، شیفت مبدأ بسته‌ها، روش مقیاس‌گذاری و فیلترها و نیز با کنار گذاشتن نوبتی چرخه‌ها بررسی می‌کند. مقادیر این بخش توصیفی‌اند. براساس آن‌ها مطلوب‌ترین مقدار احتمال را انتخاب نکنید. اگر ورودی از قبل فیلتر شده باشد، ردیف‌های میان‌گذر اثر فیلتر اضافی را نشان می‌دهند.</p>
+<h2 id="results">۴. خواندن نتایج و شکل‌ها</h2>
+<p>ابتدا <code>run.json</code> را کنترل کنید. وضعیت <code>complete</code> پایان اجرا، <code>complete_with_warnings</code> پایان اجرا با موارد نیازمند بررسی و <code>failed</code> اجرا نشدن کامل تحلیل را نشان می‌دهد. در حالت آخر خروجی‌های موقت قابل استناد نیستند.</p>
+<div class="wrap"><table><thead><tr><th>فایل در پوشهٔ هر اجرا</th><th>چه چیزی را بررسی کنیم؟</th></tr></thead>
+<tbody>
+<tr><td><code>report.html</code></td><td>گزارش فارسی با همهٔ شکل‌های اصلی، قابل مشاهده بدون اینترنت. در تحلیل گروهی، جدول اکتشافی هر باند با کلیک روی عنوان باز می‌شود.</td></tr>
+<tr><td><code>cycle_audit.csv</code><br><code>pairs_audit.csv</code></td><td>طول هر شیت، هشدارهای سیگنال، علت حذف و کامل بودن هر جفت. فایل دوم ویژهٔ پوشهٔ گروه است.</td></tr>
+<tr><td><code>model_order.csv</code><br><code>vaf_curve.csv</code><br><code>rank_summary.csv</code></td><td>تعداد فردی، رتبهٔ مشترک، بازسازی تک‌تک عضلات، خطای برازش و تعداد شروع‌های همگرا. رتبهٔ ۸ بازسازی با ماتریس همانی است و کاهش بُعد نشان نمی‌دهد. نبود رتبهٔ معتبر برای قاعدهٔ ۹۵٪ با خانهٔ خالی مشخص می‌شود.</td></tr>
+<tr><td><code>primary_k90.csv</code><br><code>paired_k90.csv</code></td><td>نتایج چهار باند و داده‌های جفتی. برای مقایسهٔ اصلی ستون <code>p_holm</code>، تغییر میانگین <code>delta_mean</code>، فاصلهٔ اطمینان و تعداد افزایش، کاهش و برابری را بررسی کنید. علامت مثبت یعنی پس‌آزمون بیشتر است. آزمون علامت تحلیل حساسیت است.</td></tr>
+<tr><td><code>weights_W.csv</code><br><code>activation_C.csv</code><br><code>temporal_summary.csv</code></td><td>وزن هر عضله، ضریب زمانی متوسط چرخه‌ها و خلاصهٔ زمانی هر دونده. در مدل با نرم واحد، وزن بالاتر از ۰٫۳۰ فقط نشانگر توصیفی است. طول فعالیت بالای نصف اوج ممکن است شامل چند بازه باشد.</td></tr>
+<tr><td><code>secondary_scalars.csv</code><br><code>secondary_profiles.csv</code></td><td>مقایسهٔ اکتشافی با ستون <code>p_max</code>. برای مقایسهٔ مستقیم تغییر تعداد بین باندها، سطرهای <code>k90_band_contrast</code> را بخوانید. مثلاً <code>B2-B1</code> برابر تغییر در باند دوم منهای تغییر در باند اول است. معناداری یک باند به تنهایی تفاوت دو باند را ثابت نمی‌کند.</td></tr>
+<tr><td><code>stability_summary.csv</code><br><code>match_quality.csv</code><br><code>cycle_omission.csv</code></td><td>هشدارهای بازسازی، تطبیق و پایداری وزن‌ها. شباهت کمتر از ۰٫۸۰ یا فاصلهٔ تخصیص کمتر از ۰٫۰۵ برای بازبینی علامت می‌خورد. این اعداد معیار تشخیصی قطعی نیستند. ردیف‌ها خودکار حذف نمی‌شوند.</td></tr>
+<tr><td><code>sensitivity_summary.csv</code><br><code>sensitivity_omissions.csv</code></td><td>فقط در حالت حساسیت. تفاوت تعداد برآوردشده با تغییر تنظیمات و با حذف نوبتی یک چرخه در مقیاس ثابت. این تکرارها تعداد نمونهٔ آماری را بالا نمی‌برند.</td></tr>
+<tr><td><code>spectra_record.csv</code><br><code>packet_response.csv</code></td><td>فرکانس میانگین و میانه در محدودهٔ ۲۰ تا ۴۵۰ هرتز، سهم توان تا ۲۵۰ هرتز و پاسخ نظری فیلترها. این شاخص‌ها برای کنترل طیف‌اند و به‌تنهایی خستگی را تأیید نمی‌کنند.</td></tr>
+<tr><td><code>figures/</code><br><code>arrays/</code></td><td>شکل‌های مقاله در قالب SVG و PNG با وضوح ۳۰۰ نقطه در اینچ، و آرایه‌های عددی هر ثبت در فایل NPZ. شناسه و مسیر آرایه‌ها در <code>array_index.csv</code> است.</td></tr>
+</tbody></table></div>
+<p class="note">فایل‌های CSV با کدگذاری UTF-8 و جداکنندهٔ ویرگول هستند. اگر اکسل همهٔ ستون‌ها را یک‌جا نمایش داد، از گزینهٔ <bdi dir="ltr">Data → From Text/CSV</bdi>، جداکنندهٔ ویرگول را انتخاب کنید. خانهٔ خالی به معنی صفر نیست.</p>
+<h2 id="options">۵. نام‌گذاری متفاوت، حذف شیت یا رویداد پنجه</h2>
+<p>در چیدمان عادی هیچ فایل کمکی لازم نیست. فقط در صورت نیاز یک CSV با عنوان‌های دقیق زیر بسازید. مثال‌ها ساختار ورودی را نشان می‌دهند و حاوی رویداد یا علت حذف واقعی نیستند.</p>
+<details><summary>فهرست صریح جفت‌ها</summary>
+<p>مسیر هر دو فایل را نسبت به پوشهٔ داده‌ها بنویسید. برنامه فقط ردیف‌های همین فهرست را می‌خواند. هر دو مسیر باید زیر پوشهٔ ورودی باشند.</p>
+<pre>id,pre,post
+R01,before/runner01.xlsx,after/runner01.xlsx
+R02,before/runner02.xlsx,after/runner02.xlsx</pre>
+<pre>python run.py check Data --pairs pairs.csv
+python run.py study Data --pairs pairs.csv --jobs 2</pre>
+</details>
+<details><summary>حذف یک چرخه با دلیل ثبت‌شده</summary>
+<p>شناسه، نوبت، نام دقیق شیت و علت مستند را وارد کنید. برای فایل منفرد از شناسهٔ <code>Example</code> استفاده کنید. حذف بر مبنای نتیجهٔ آماری یا تغییر رتبه توجیه ندارد.</p>
+<pre>id,condition,sheet,reason
+R02,Pre,Sheet4,Documented electrode detachment</pre>
+<pre>python run.py study Data --exclude exclusions.csv</pre>
+</details>
+<details><summary>فعال کردن تفکیک اتکا و نوسان با رویداد واقعی</summary>
+<p>فقط برای چرخه‌ای که از تماس اولیهٔ پای غالب تا تماس اولیهٔ بعدی همان پا تعریف شده، شمارهٔ نمونهٔ جدا شدن پنجه را از ثبت هم‌زمان وارد کنید. برای هر شیت معتبر یک ردیف لازم است. ردیف ۲ اکسل همان نمونهٔ شمارهٔ ۱ است. مقدار نمونه در مثال زیر صرفاً برای نمایش قالب است.</p>
+<pre>id,condition,sheet,toe_off_sample
+R01,Pre,Sheet1,416</pre>
+<pre>python run.py study Data --events events.csv</pre>
+<p>فایل‌های <code>event_C.csv</code> و <code>event_record_C.csv</code> میانگین توصیفی ضرایب در دو فاز را به تفکیک چرخه و ثبت نشان می‌دهند. با نبود رویداد معتبر، درصد چرخه را بدون برچسب فاز گزارش کنید.</p>
+</details>
+<h2 id="old">۶. منابع انتخاب روش</h2>
+<p>مرزهای اسمی چهار باند و معیار بازسازی ۹۰ درصدی از مطالعهٔ <a href="https://doi.org/10.52082/jssm.2025.578">هو و همکاران (۲۰۲۵)</a> دربارهٔ پرش اقتباس شده‌اند. معیار تکمیلی بازسازی ۹۵ درصدی با افزایش کمتر از یک واحد درصد از مطالعهٔ <a href="https://doi.org/10.3390/e24050707">شی و همکاران (۲۰۲۲)</a> دربارهٔ مچ دست الهام گرفته است.</p>
+<p>انتخاب موجک، طول پنجره، شیوهٔ تجمیع چرخه‌ها، تعیین رتبهٔ مشترک، تطبیق مؤلفه‌ها و آزمون‌های جفتی در این نرم‌افزار برای مطالعهٔ دویدن تعریف شده‌اند. تفاوت‌های روش را در مقاله توضیح دهید.</p>
+<h2 id="verify">۷. کنترل نسخه و استناد</h2>
+<p>برای تطبیق فایل‌های محاسباتی و تنظیمات با یک اجرای محلی، در پوشهٔ همین نسخه دستور زیر را اجرا کنید و مسیر واقعی <code>run.json</code> را جایگزین کنید.</p>
+<pre>python verify_run.py "results/study_YYYYMMDD_HHMMSS_ffffff/run.json"</pre>
+<p>تطبیق فقط فایل‌های محاسباتی ثبت‌شده، پیکربندی و نسخه را می‌سنجد. وضعیت اجرا و هشدارها، داده‌های ورودی و نسخهٔ کتابخانه‌ها را جداگانه بررسی کنید. شناسهٔ کامل کامیت را همراه با نسخهٔ نرم‌افزار در استناد مقاله بنویسید.</p>
+<div class="alert">فایل‌های ثبت، خروجی‌ها، جدول شناسهٔ افراد و <code>run.json</code> را در مخزن عمومی قرار ندهید. اجرای آزمایشی با دادهٔ ساختگی را از تحلیل پژوهش جدا نگه دارید.</div>
+<footer>راهنمای انگلیسی محاسبات و فرمول‌ها در <a href="README.md" dir="ltr">README.md</a> است. مشخصات استناد در <a href="CITATION.cff" dir="ltr">CITATION.cff</a> آمده است.</footer>
+</main></body>
+</html>
